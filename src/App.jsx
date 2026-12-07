@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react'
-import { AnimatePresence } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import AmbientParticles from './components/AmbientParticles'
 import EnvelopeIntro from './components/EnvelopeIntro'
 import FinaleSection from './components/FinaleSection'
+import FinaleTeaser from './components/FinaleTeaser'
 import HeroSection from './components/HeroSection'
 import MusicToggle from './components/MusicToggle'
+import OpenWhenSection from './components/OpenWhenSection'
 import ReasonModal from './components/ReasonModal'
 import ReasonsSection from './components/ReasonsSection'
 import { useAmbientAudio } from './utils/useAmbientAudio'
@@ -292,6 +294,7 @@ const REASONS = [
 
 export default function App() {
   const [showIntro, setShowIntro] = useState(true)
+  const [activeView, setActiveView] = useState('main') // 'main' | 'finale'
   const [selectedReason, setSelectedReason] = useState(null)
   const [heartedIds, setHeartedIds] = useState([1, 13, 26])
 
@@ -316,7 +319,18 @@ export default function App() {
     )
   }
 
+  const handleGoToFinale = () => {
+    setSelectedReason(null)
+    setActiveView('finale')
+  }
+
+  const handleBackToReasons = () => {
+    setActiveView('main')
+  }
+
   const handleReplayIntro = () => {
+    setSelectedReason(null)
+    setActiveView('main')
     window.scrollTo({ top: 0, behavior: 'smooth' })
     setShowIntro(true)
   }
@@ -338,7 +352,7 @@ export default function App() {
       {/* Subtle floating ambient petals & golden particles */}
       <AmbientParticles />
 
-      {/* Floating Ambient Music Toggle */}
+      {/* Floating Ambient Music Toggle (stays mounted across view transitions) */}
       <MusicToggle
         audioRef={audioRef}
         isPlaying={isPlaying}
@@ -346,35 +360,66 @@ export default function App() {
         onAudioError={handleAudioError}
       />
 
-      {/* 1. Full Viewport Hero Section */}
-      <main>
-        <HeroSection
-          girlfriendName={SITE_CONFIG.girlfriendName}
-          subtitle={SITE_CONFIG.subtitle}
-          editionLabel={SITE_CONFIG.editionLabel}
-          heroPhotoUrl={SITE_CONFIG.heroPhotoUrl}
-          heroPhotoPosition={SITE_CONFIG.heroPhotoPosition}
-          heroPhotoCaption={SITE_CONFIG.heroPhotoCaption}
-          onBeginReading={handleBeginReading}
-        />
+      {/* Smooth View Switcher without hard reload (keeps audio playing seamlessly) */}
+      <AnimatePresence
+        mode="wait"
+        onExitComplete={() => window.scrollTo({ top: 0, behavior: 'instant' })}
+      >
+        {activeView === 'main' ? (
+          <motion.main
+            key="main-view"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <HeroSection
+              girlfriendName={SITE_CONFIG.girlfriendName}
+              subtitle={SITE_CONFIG.subtitle}
+              editionLabel={SITE_CONFIG.editionLabel}
+              heroPhotoUrl={SITE_CONFIG.heroPhotoUrl}
+              heroPhotoPosition={SITE_CONFIG.heroPhotoPosition}
+              heroPhotoCaption={SITE_CONFIG.heroPhotoCaption}
+              onBeginReading={handleBeginReading}
+            />
 
-        {/* 2. Interactive "26 Reasons" Grid & Deck */}
-        <ReasonsSection
-          reasons={REASONS}
-          heartedIds={heartedIds}
-          onToggleHeart={handleToggleHeart}
-          onSelectReason={setSelectedReason}
-        />
+            {/* 2. Interactive "26 Reasons" Grid & Deck */}
+            <ReasonsSection
+              reasons={REASONS}
+              heartedIds={heartedIds}
+              onToggleHeart={handleToggleHeart}
+              onSelectReason={setSelectedReason}
+            />
 
-        {/* 3. Interactive "26th Wish" Finale Section */}
-        <FinaleSection
-          girlfriendName={SITE_CONFIG.girlfriendName}
-          letterRecipientName={SITE_CONFIG.letterRecipientName}
-          myName={SITE_CONFIG.myName}
-          closingLetter={SITE_CONFIG.closingLetter}
-          onReplayIntro={handleReplayIntro}
-        />
-      </main>
+            {/* 3. Interactive "Open When..." Envelopes */}
+            <OpenWhenSection myName={SITE_CONFIG.myName} />
+
+            {/* 4. Call-to-Action Card leading to Dedicated Finale Page */}
+            <FinaleTeaser
+              girlfriendName={SITE_CONFIG.girlfriendName}
+              onContinue={handleGoToFinale}
+              onReplayIntro={handleReplayIntro}
+            />
+          </motion.main>
+        ) : (
+          <motion.main
+            key="finale-view"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <FinaleSection
+              girlfriendName={SITE_CONFIG.girlfriendName}
+              letterRecipientName={SITE_CONFIG.letterRecipientName}
+              myName={SITE_CONFIG.myName}
+              closingLetter={SITE_CONFIG.closingLetter}
+              onBackToReasons={handleBackToReasons}
+              onReplayIntro={handleReplayIntro}
+            />
+          </motion.main>
+        )}
+      </AnimatePresence>
 
       {/* Spotlight Modal for Grid Cards */}
       <ReasonModal

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Flame, RotateCcw, Sparkles } from 'lucide-react'
+import { ArrowLeft, Flame, RotateCcw, Sparkles } from 'lucide-react'
 
 /**
  * Self-contained 60fps HTML5 Canvas confetti burst in Merlot, Rosewater, Gold, and Alabaster tones.
@@ -25,18 +25,18 @@ function ConfettiBurst({ active, triggerKey }) {
     resize()
     window.addEventListener('resize', resize)
 
-    const colors = ['#6B2737', '#C59B27', '#DFC2C4', '#843347', '#DFC16B', '#F8F4EE']
+    const colors = ['#C59B27', '#DFC2C4', '#6B2737', '#DFC16B', '#F8F4EE', '#E8B4B8']
     const originX = window.innerWidth / 2
     const originY = window.innerHeight * 0.62
 
-    const pieces = Array.from({ length: 110 }, (_, idx) => {
-      const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9
-      const speed = 5 + Math.random() * 11
+    const pieces = Array.from({ length: 120 }, (_, idx) => {
+      const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.0
+      const speed = 5.5 + Math.random() * 11.5
       return {
-        x: originX + (Math.random() - 0.5) * 90,
+        x: originX + (Math.random() - 0.5) * 100,
         y: originY,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - Math.random() * 3,
+        vy: Math.sin(angle) * speed - Math.random() * 3.5,
         w: 6 + Math.random() * 6,
         h: 4 + Math.random() * 5,
         color: colors[idx % colors.length],
@@ -99,13 +99,16 @@ function ConfettiBurst({ active, triggerKey }) {
 }
 
 /**
- * Interactive "26th Wish" Finale Section with Love Letter and Cake Candle Ritual.
+ * Dedicated Finale Page View:
+ * Top-left Back navigation, Centered Editorial Love Letter,
+ * and Interactive "Make a Wish & Blow Out the Candles" Birthday Cake.
  */
 export default function FinaleSection({
   girlfriendName,
   letterRecipientName,
   myName,
   closingLetter,
+  onBackToReasons,
   onReplayIntro,
 }) {
   const [candlesLit, setCandlesLit] = useState(true)
@@ -124,60 +127,83 @@ export default function FinaleSection({
   }
 
   return (
-    <section className="relative z-10 mx-auto w-full max-w-4xl px-5 pt-12 pb-24 sm:px-8">
+    <section className="relative z-10 min-h-screen w-full px-5 pt-20 pb-20 sm:px-8">
       <ConfettiBurst active={!candlesLit && confettiTrigger > 0} triggerKey={confettiTrigger} />
 
-      {/* Closing Love Letter */}
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        className="relative rounded-3xl border border-[#C59B27]/50 bg-white/85 p-8 sm:p-14 shadow-[0_24px_70px_rgba(35,26,24,0.09)] backdrop-blur-xs"
-      >
-        {/* Inner hairline editorial frame */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-3 rounded-2xl border border-[#C59B27]/25"
-        />
+      {/* Subtle Top-Left Back Button */}
+      <div className="fixed top-4 left-4 sm:top-6 sm:left-6 z-40">
+        <motion.button
+          type="button"
+          onClick={onBackToReasons}
+          whileHover={{ x: -2 }}
+          whileTap={{ scale: 0.97 }}
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#C59B27]/45 bg-[#F8F4EE]/90 px-4 py-2 text-xs font-medium tracking-wide text-[#231A18] shadow-[0_6px_24px_rgba(35,26,24,0.09)] backdrop-blur-md transition-colors hover:border-[#6B2737] hover:text-[#6B2737]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5 text-[#6B2737]" />
+          <span>Back to 26 Reasons</span>
+        </motion.button>
+      </div>
 
-        <div className="relative mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-[#6B2737]">
-            <Sparkles className="h-3.5 w-3.5 text-[#C59B27]" />
-            The 26th Wish
-          </span>
+      <div className="mx-auto w-full max-w-3xl">
+        {/* 1. The Closing Love Letter */}
+        <motion.article
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          className="relative rounded-3xl border border-[#C59B27]/50 bg-[#FFFDF9]/95 p-8 sm:p-14 md:p-16 shadow-[0_24px_75px_rgba(35,26,24,0.1)] backdrop-blur-xs"
+        >
+          {/* Inner hairline editorial frame */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-3.5 rounded-2xl border border-[#C59B27]/25"
+          />
 
-          <h2 className="mt-3 font-serif text-3xl sm:text-4xl font-normal text-[#231A18]">
-            A Letter for Your 26th Year
-          </h2>
+          <div className="relative mx-auto max-w-2xl text-center">
+            <span className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.24em] text-[#6B2737]">
+              <Sparkles className="h-3.5 w-3.5 text-[#C59B27]" />
+              The 26th Wish
+            </span>
 
-          <div className="mx-auto mt-4 h-px w-24 bg-gradient-to-r from-transparent via-[#C59B27]/65 to-transparent" />
+            <h1 className="mt-3 font-serif text-3xl sm:text-5xl font-normal text-[#231A18]">
+              A Letter for Your 26th Year
+            </h1>
 
-          <div className="mt-7 space-y-4 text-left font-editorial text-xl sm:text-[22px] leading-relaxed text-[#231A18]/90">
-            <p className="italic">Dearest {letterRecipientName || girlfriendName},</p>
-            {closingLetter.map((paragraph, idx) => (
-              <p key={idx}>{paragraph}</p>
-            ))}
+            <div className="mx-auto mt-5 h-px w-24 bg-gradient-to-r from-transparent via-[#C59B27]/65 to-transparent" />
+
+            <div className="mt-8 space-y-5 text-left font-editorial text-xl sm:text-[23px] leading-relaxed text-[#231A18]/90">
+              <p className="italic">Dearest {letterRecipientName || girlfriendName},</p>
+              {closingLetter.map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
+              ))}
+            </div>
+
+            <p className="mt-10 text-right font-editorial italic text-2xl sm:text-[26px] text-[#231A18]">
+              Forever yours, <span className="text-[#6B2737]">{myName}.</span>
+            </p>
           </div>
+        </motion.article>
 
-          <p className="mt-8 text-right font-editorial italic text-2xl text-[#231A18]">
-            Forever yours, <span className="text-[#6B2737]">{myName}.</span>
+        {/* 2. Interactive Birthday Cake & Candle Blow-Out */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mt-10 rounded-3xl border border-[#C59B27]/45 bg-white/85 p-8 sm:p-12 text-center shadow-[0_20px_60px_rgba(35,26,24,0.08)] backdrop-blur-xs"
+        >
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#6B2737]">
+            Make a Wish
           </p>
-        </div>
 
-        {/* Interactive Minimalist Birthday Cake */}
-        <div className="relative mt-14 border-t border-[#C59B27]/25 pt-12 text-center">
-          <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#645652]">
-            Birthday Ritual
+          <p className="mx-auto mt-3 max-w-lg font-editorial italic text-xl sm:text-2xl leading-relaxed text-[#231A18]/85">
+            {candlesLit
+              ? 'Close your eyes, make your 26th birthday wish, and tap the candles to blow them out.'
+              : 'Your 26th birthday wish has been sent to the universe.'}
           </p>
-          <h3 className="mt-2 font-serif text-2xl sm:text-3xl text-[#231A18]">
-            {candlesLit ? 'Make a Wish & Blow Out the Candles' : 'Your Wish Is Safely Kept'}
-          </h3>
 
           {/* Minimalist SVG Cake Illustration */}
           <motion.div
             onClick={handleBlowCandles}
-            whileHover={candlesLit ? { scale: 1.02 } : {}}
+            whileHover={candlesLit ? { scale: 1.025 } : {}}
             whileTap={candlesLit ? { scale: 0.98 } : {}}
             role="button"
             tabIndex={0}
@@ -187,8 +213,8 @@ export default function FinaleSection({
                 handleBlowCandles()
               }
             }}
-            aria-label={candlesLit ? 'Click to blow out the birthday candles' : 'Candles extinguished'}
-            className={`mx-auto mt-6 w-full max-w-[320px] select-none ${
+            aria-label={candlesLit ? 'Tap the candles to blow them out' : 'Candles extinguished'}
+            className={`mx-auto mt-6 w-full max-w-[330px] select-none ${
               candlesLit ? 'cursor-pointer' : 'cursor-default'
             }`}
           >
@@ -361,8 +387,8 @@ export default function FinaleSection({
             </svg>
           </motion.div>
 
-          {/* Action button */}
-          <div className="mt-4 flex flex-col items-center gap-3">
+          {/* Celebratory Reveal or Action Button */}
+          <div className="mt-5 flex flex-col items-center gap-4">
             {candlesLit ? (
               <motion.button
                 type="button"
@@ -376,13 +402,13 @@ export default function FinaleSection({
               </motion.button>
             ) : (
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
+                transition={{ duration: 0.55 }}
                 className="flex flex-col items-center gap-4"
               >
-                <p className="max-w-md font-editorial italic text-xl text-[#6B2737]">
-                  Happy 26th Birthday, {girlfriendName}. May every single wish you just made find its way to you.
+                <p className="max-w-lg font-serif text-2xl sm:text-3xl leading-snug text-[#6B2737]">
+                  Happy 26th Birthday, my love. May every single wish come true.
                 </p>
                 <button
                   type="button"
@@ -395,21 +421,21 @@ export default function FinaleSection({
               </motion.div>
             )}
           </div>
-        </div>
-      </motion.div>
+        </motion.div>
 
-      <footer className="mt-10 flex flex-col items-center gap-3 text-center text-xs tracking-[0.2em] uppercase text-[#645652]/75">
-        <span>Made with love for {girlfriendName}&rsquo;s 26th Birthday</span>
-        {onReplayIntro && (
-          <button
-            type="button"
-            onClick={onReplayIntro}
-            className="cursor-pointer text-[10px] tracking-[0.2em] uppercase text-[#645652]/70 underline decoration-[#C59B27]/45 underline-offset-4 transition-colors hover:text-[#6B2737] hover:decoration-[#6B2737]"
-          >
-            Replay Intro
-          </button>
-        )}
-      </footer>
+        <footer className="mt-10 flex flex-col items-center gap-3 text-center text-xs tracking-[0.2em] uppercase text-[#645652]/75">
+          <span>Made with love for {girlfriendName}&rsquo;s 26th Birthday</span>
+          {onReplayIntro && (
+            <button
+              type="button"
+              onClick={onReplayIntro}
+              className="cursor-pointer text-[10px] tracking-[0.2em] uppercase text-[#645652]/70 underline decoration-[#C59B27]/45 underline-offset-4 transition-colors hover:text-[#6B2737] hover:decoration-[#6B2737]"
+            >
+              Replay Intro
+            </button>
+          )}
+        </footer>
+      </div>
     </section>
   )
 }
